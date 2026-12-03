@@ -1,6 +1,6 @@
 # Toolbox: Dienste und Schnittstellen für Demonstratoren
 
-Stand: 27.11.2026. Diese Übersicht richtet sich an Frank und alle, die einen
+Stand: 29.11.2026. Diese Übersicht richtet sich an Frank und alle, die einen
 Demonstrator für die Toolbox entwickeln. Sie zeigt, was man verwenden oder
 fachlich einplanen kann und wo die verbindlichen technischen Verträge stehen.
 Der Stand beschreibt die gesichteten Repositories und Dokumente, keine Prüfung
@@ -23,6 +23,7 @@ andere Tools freigegeben oder in der jeweiligen Umgebung verfügbar ist.
 | Firmen-Benutzerverzeichnis | Ein Kunden-Admin kann bei Bedarf Personen seiner eigenen Firma auswählen, z. B. für dienstinterne Rollen. | `GET /api/customer-users` am Portal, ausschließlich serverseitig mit dem Token des angemeldeten Kunden-Admins. [Vertrag](https://github.com/S3-Medien-GmbH/toolbox-service-template/blob/main/docs/INTEGRATION.md#benutzer-und-service-spezifische-berechtigungen). |
 | Firmenkontext | Anzeige der zum angemeldeten Nutzer gehörenden Firma und eigener Nutzerangaben. | `GET /api/customer-context` am Portal mit gültigem Benutzer-Access-Token; nur der eigene Kontext. [Implementierung](https://github.com/S3-Medien-GmbH/toolbox/blob/main/app/api/customer-context/route.ts). |
 | Nachrichtendienst (`nachrichten`) | Ein Tool kann E-Mail-Aufträge einreichen, terminieren, Status abfragen und ausstehende Aufträge verschieben oder stornieren. | Eigener Dienst; Registrierung und eigenes Tool-Secret sowie das Access-Token des Nutzers sind nötig. SMTP ist der erste unterstützte Versandweg. [Nachrichtenvertrag](https://github.com/S3-Medien-GmbH/toolbox-service-template/blob/main/docs/INTEGRATION.md#nachrichten-api-konkreter-dienstvertrag). Andere Provider/Kanäle sind nicht automatisch verfügbar. |
+| KI-Chat (`ki`) | Chat über eine Firmenverbindung zu OpenAI, Claude, Gemini oder Mistral. | [Dienst](https://ki.toolbox.s3-medien.de/). Die Browser-API umfasst `POST /api/chat`, `POST /api/connection/models`, `PUT /api/connection`, `DELETE /api/connection` und `GET /api/health`. Der Dienst prüft Sitzung und Toolfreigabe. Verbindungsverwaltung erfordert die Firmenadminrolle. Tool-zu-Tool-Aufrufe sind noch nicht freigegeben. |
 | Test-Service (`test-service`) | Anmeldung, Firmenbindung und Freischaltung anhand eines einfachen Dienstes nachvollziehen. | [Test-Service-Repository](https://github.com/S3-Medien-GmbH/test-service); tatsächliche Verfügbarkeit und Freischaltung für den Test vorher klären. |
 
 Der Nachrichtendienst ist **kein allgemeiner Datenaustausch** für Kunden,
@@ -37,9 +38,9 @@ andere Integrationen.
 | Tool | Was es fachlich bietet | Für Demonstratoren beachten |
 |---|---|---|
 | [Marketingkalender](https://github.com/S3-Medien-GmbH/toolbox-marketingkalender) (`marketingkalender`) | Kampagnen, Maßnahmen und Termine planen; Erinnerungen über den Nachrichtendienst. | Ein Dienst mit eigener Oberfläche und eigenen Fach-APIs. Nicht annehmen, dass dessen interne APIs als allgemeiner Integrationsvertrag für fremde Tools freigegeben sind. |
-| [Urlaubsplaner](https://github.com/S3-Medien-GmbH/urlaubsplaner) (`urlaubsplaner`) | Abwesenheiten, Personalplanung und zugehörige Abläufe. | Eigene Anwendung und Datenhaltung; vorhandene interne Endpunkte sind keine automatisch freigegebene Schnittstelle für andere Tools. |
+| [Urlaubsplaner](https://github.com/S3-Medien-GmbH/urlaubsplaner) (`urlaubsplaner`) | Abwesenheiten und Personalplanung. Die Arbeitsansicht liegt unter `/`, Firmen-Einstellungen unter `/?ansicht=einstellungen`. Beim Öffnen aus der Toolbox startet der Planer den SSO-Übergang erneut, damit ein Kontowechsel sofort wirksam wird. | Eigene Anwendung und Datenhaltung; vorhandene interne Endpunkte sind keine automatisch freigegebene Schnittstelle für andere Tools. |
 | [Kundenmanagement / CRM](https://github.com/S3-Medien-GmbH/toolbox-crm) (`crm`) | Kundenverwaltung und CSV-Import sind im Repository angelegt; weitergehendes CRM ist als gemeinsame Basis vorgesehen. | Der README-Stand und der vorhandene Code weichen beim Umsetzungsstand voneinander ab. Deployment und freigegebene Tool-zu-Tool-API vor Nutzung klären; keine allgemeine CRM-API voraussetzen. |
-| [Cloud-Speicher](https://github.com/S3-Medien-GmbH/toolbox-cloud-speicher) (`cloud-speicher`) | Geplante mandantentrennte Verbindung zu externen Dateispeichern und Datei-Referenzen. | Repository derzeit als Vorbereitung dokumentiert; keine verfügbare allgemeine Dateischnittstelle voraussetzen. |
+| [Cloud-Speicher](https://github.com/S3-Medien-GmbH/toolbox-cloud-speicher) (`cloud-speicher`) | Mandantengetrennter Dateizugriff über ausdrücklich freigegebene Bereiche. Arbeitsansicht unter `/`, Firmen-Einstellungen unter `/?ansicht=einstellungen`. | Die vorhandenen Datei-Endpunkte bilden keine allgemein freigegebene Tool-zu-Tool-Schnittstelle. |
 | E-Mail → Auftrag (`email-zu-auftrag`) und Wissensmanagement (`wissensmanagement`) | Fachlich vorgesehene weitere Tools. | Planung, keine hier nachgewiesene allgemein nutzbare Schnittstelle. [Fachliche Entscheidung](https://github.com/S3-Medien-GmbH/toolbox/blob/main/docs/decisions/toolbox-business-modules.md). |
 
 Für alle Dienste gilt: Betrieb, Buchung, persönliche Freigabe und Bereitstellung
