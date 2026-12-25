@@ -10,6 +10,12 @@ Registrieren Sie die exakte Adresse für Anmeldung, Rücksprung und Abmeldung. D
 
 Beim Öffnen der Kachel startet der Dienst den Authorization Code Flow mit PKCE S256, State und Nonce. Der Callback prüft zunächst die Anmeldung. Der Dienst validiert das Access Token gegen die Schlüssel des vereinbarten Issuers, eigene Audience, Ablauf, Typ und den vereinbarten Client. Nur verifizierte Werte für `sub`, `role` und `kunde_id` verwenden. Der Browser erhält ein hostgebundenes Sitzungscookie. Tokens und Dienstgeheimnisse bleiben auf dem Server. Die Abmeldung beendet die lokale Sitzung und leitet zur zentralen Abmeldung weiter.
 
+### Basisprofil der angemeldeten Person
+
+Fordern Sie beim Login die Scopes `openid profile email` an. Das geprüfte ID Token liefert den Anzeigenamen (`name`), Vorname (`given_name`), Nachname (`family_name`), Mailadresse (`email`) und den Bestätigungsstatus (`email_verified`), soweit die Angaben im Konto hinterlegt sind. Die Plattform ordnet dem Anbieterclient dafür die Client Scopes `profile` und `email` zu. Die Partnerdemo stellt diese Angaben serverseitig über `currentUser()` bereit. Verwenden Sie für die dauerhafte Zuordnung in Ihrer eigenen Datenbank die Benutzerkennung `sub` des vereinbarten Issuers. Name und Mailadresse können sich ändern.
+
+Das Basisprofil gehört zur aktuellen Anmeldung. Für weitere Personen oder Fachdaten verwenden Sie die für Ihr Tool freigegebenen [öffentlichen Schnittstellenbeschreibungen](dienste-und-schnittstellen.md).
+
 ## 2. Buchung prüfen und Daten trennen
 
 Vor dem ersten Lesen und vor jeder Änderung fragt der Dienst mit dem aktuellen Access Token die persönliche Freigabe ab. Beispiel für die Partnerdemo:
