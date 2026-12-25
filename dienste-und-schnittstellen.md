@@ -23,18 +23,17 @@ andere Tools freigegeben oder in der jeweiligen Umgebung verfügbar ist.
 | Firmen-Benutzerverzeichnis | Ein Kunden-Admin kann bei Bedarf Personen seiner eigenen Firma auswählen, z. B. für dienstinterne Rollen. | `GET /api/customer-users` am Portal, ausschließlich serverseitig mit dem Token des angemeldeten Kunden-Admins. [Vertrag](https://github.com/S3-Medien-GmbH/toolbox-service-template/blob/main/docs/INTEGRATION.md#benutzer-und-service-spezifische-berechtigungen). |
 | Firmenkontext | Anzeige der zum angemeldeten Nutzer gehörenden Firma und eigener Nutzerangaben. | `GET /api/customer-context` am Portal mit gültigem Benutzer-Access-Token; nur der eigene Kontext. [Implementierung](https://github.com/S3-Medien-GmbH/toolbox/blob/main/app/api/customer-context/route.ts). |
 | Nachrichtendienst (`nachrichten`) | Ein Tool kann E-Mail-Aufträge einreichen, terminieren, Status abfragen und ausstehende Aufträge verschieben oder stornieren. | Eigener Dienst; Registrierung und eigenes Tool-Secret sowie das Access-Token des Nutzers sind nötig. SMTP ist der erste unterstützte Versandweg. [Nachrichtenvertrag](https://github.com/S3-Medien-GmbH/toolbox-service-template/blob/main/docs/INTEGRATION.md#nachrichten-api-konkreter-dienstvertrag). Andere Provider/Kanäle sind nicht automatisch verfügbar. |
-| KI-Chat (`ki`) | Chat über eine Firmenverbindung zu OpenAI, Claude, Gemini oder Mistral. | [Dienst](https://ki.toolbox.s3-medien.de/). Die Browser-API umfasst `POST /api/chat`, `POST /api/connection/models`, `PUT /api/connection`, `DELETE /api/connection` und `GET /api/health`. Der Dienst prüft Sitzung und Toolfreigabe. Verbindungsverwaltung erfordert die Firmenadminrolle. Diese Browserendpunkte sind für die eigene Oberfläche bestimmt. Zwei gesonderte Integrationen für das Projektmanagement stehen unten. |
 | Test-Service (`test-service`) | Anmeldung, Firmenbindung und Freischaltung anhand eines einfachen Dienstes nachvollziehen. | [Test-Service-Repository](https://github.com/S3-Medien-GmbH/test-service); tatsächliche Verfügbarkeit und Freischaltung für den Test vorher klären. |
 | Partnerdemo Checkliste (`partner-demo-checkliste`) | Lauffähige Vorlage für externe Anbieter. Neue Firmen erhalten getrennte Aufgabenlisten. | [Beispielprojekt mit Quellcode und Startanleitung](https://github.com/S3-Medien-GmbH/toolbox-partner-demo-checkliste) (Zugriff über das Toolbox Team). Für die interaktive Nutzung sind ein eigener Testclient und eine Freigabe je Firma erforderlich. |
 
-### Verträge zwischen Diensten
+### Schnittstellen für weitere Tools
+
+Hier stehen Verträge, für die weitere Anbieter ihr Tool registrieren lassen können. Der jeweilige Eintrag nennt die benötigten Freigaben. Schnittstellen für einen einzelnen festgelegten Aufrufer dokumentieren die beteiligten Teams in ihren Dienstrepositories.
 
 | Anbieter | Methode und Pfad | Zulässige Nutzung |
 |---|---|---|
 | Nachrichten | `POST /api/v1/messages`, `GET /api/v1/messages/:id`, `PATCH /api/v1/messages/:id`, `DELETE /api/v1/messages/:id` | Registrierte Dienste können im Benutzerkontext Aufträge anlegen, Status lesen und ausstehende Aufträge verschieben oder stornieren. Eindeutige Quellreferenz für Wiederholungen verwenden. Web Push setzt zusätzliche Firmenfreigabe und Empfängerzuordnung voraus. |
 | Nachrichten | `GET /api/v1/inbox`, optional mit `id` oder Cursor | Postfachliste oder Einzelmail. Eigene Dienstregistrierung, Zulassung als Leser, persönliche Freigabe beider Tools und Postfachfreigabe durch den Firmenadmin erforderlich. |
-| KI | `POST /api/v1/project-mail-triage`, `POST /api/v1/project-mail-draft` | Spezifisch für das registrierte Projektmanagement. Vorsortierung von Nachrichten und Vorschlag für eine Aufgabe. Erfordert Firmenverbindung und die Freigaben für Projektmanagement, Nachrichten und KI. |
-| Portal | `GET /api/project-management-scope` | Spezifisch für das Projektmanagement zur Bestätigung des Firmenkontexts einer berechtigten Plattformverwaltung. |
 
 Die [Anbieteranleitung](https://github.com/S3-Medien-GmbH/toolbox-dienste-oeffentlich/blob/main/anbieteranleitung.md) erklärt Anmeldung, Pflichtabhängigkeiten, optionale Erweiterungen und die Schritte für eigene Schnittstellen.
 
