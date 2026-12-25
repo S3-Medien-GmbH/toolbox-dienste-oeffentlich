@@ -41,3 +41,7 @@ Für `GET /api/v1/inbox` lässt der Betreiber das Tool zusätzlich als Leser zu.
 Die Antwort enthält unter `items` bis zu 100 Einträge mit `id`, `subject`, `sender`, `receivedAt` und `importedAt`. Ist `next` gesetzt, verwenden Sie für die nächste Seite `?vor=<next.at>&nachId=<next.id>`. Die Einzelabfrage `?id=<Mail-ID>` liefert zusätzlich den Klartext unter `textBody`. Ein ungültiger Cursor ergibt 400, fehlende Freigaben 403 und eine unbekannte Mailkennung 404.
 
 [Zur Schnittstellenübersicht](../dienste-und-schnittstellen.md)
+
+## Rechte des Anbieters
+
+Der Client des Nutzertokens, der registrierte Toolschlüssel und das Dienstgeheimnis müssen demselben Tool zugeordnet sein. Die Plattformverwaltung gibt Anlegen, Statuslesen, Verschieben, Stornieren und Postfachlesen einzeln frei. Für jeden Aufruf müssen Quelltool und Nachrichtendienst für die angemeldete Person aktiv sein. Vor dem späteren Versand eines neuen Auftrags wird die Berechtigung erneut geprüft.

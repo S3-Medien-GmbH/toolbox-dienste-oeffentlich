@@ -23,3 +23,7 @@ Auch bei HTTP 200 kann `berechtigt` den Wert `false` haben. 401 bedeutet, dass d
 `GET /api/customer-users?tool=<toolschlüssel>` setzt den Nutzernachweis eines Firmenadmins und eine aktive Buchung des angegebenen Tools voraus. Verwenden Sie für die Auswahl den vereinbarten Toolschlüssel. Die Antwort ist ein Array mit `id`, `name`, `email`, `enabled` und `rolle` der aktiven, für dieses Tool berechtigten Personen der Firma. Eine leere Auswahl ergibt `[]`. Ein ungültiger Schlüssel ergibt 400, eine fehlende Buchung 403.
 
 [Zur Schnittstellenübersicht](../dienste-und-schnittstellen.md)
+
+## Rechte externer Clients
+
+Ein registrierter Anbieter darf die persönliche Toolfreigabe nur für seinen eigenen Schlüssel prüfen. Firmenkontext und Benutzerverzeichnis erfordern getrennte, ausdrücklich aktivierte Anbieterrechte und die persönliche Toolfreigabe. Beim Benutzerverzeichnis ist genau ein Parameter `tool` mit dem eigenen Schlüssel erforderlich. Ein gültiger Nutzernachweis ohne die erforderliche Anbieterberechtigung liefert 403.
