@@ -1,6 +1,6 @@
 # Ein eigenes Tool in der Toolbox anbieten
 
-Diese Anleitung richtet sich an Anbieter eigenständiger Anwendungen. Eine Installation kann mehrere Firmen bedienen. Jede neu freigeschaltete Firma erhält einen eigenen, anfangs leeren Arbeitsbereich. Die Partnerdemo Checkliste zeigt den Ablauf mit einer gemeinsamen Aufgabenliste. Das Toolbox Team stellt die Vorlage mit Quellcode, automatisierten Tests, Dockerdateien und Beispielkonfiguration bereit.
+Diese Anleitung richtet sich an Anbieter eigenständiger Anwendungen. Eine Installation kann mehrere Firmen bedienen. Jede neu freigeschaltete Firma erhält einen eigenen, anfangs leeren Arbeitsbereich. Die Partnerdemo Checkliste zeigt den Ablauf mit einer gemeinsamen Aufgabenliste.
 
 ## 1. Zugang einrichten
 
@@ -22,7 +22,7 @@ Authorization: Bearer <Access Token des angemeldeten Benutzers>
 
 Nur HTTP 200 mit `{"berechtigt":true,"tool":"partner-demo-checkliste"}` erlaubt den Fachzugriff. Bei fehlender Freigabe oder nicht erreichbarem Portal den Zugriff sperren. Keine dauerhafte positive Antwort in der Sitzung speichern. Für die eigenen Fachrechte bleibt der Anbieter zuständig.
 
-Ordnen Sie jedes Fachobjekt der verifizierten `kunde_id` zu. Auch bei einer einzelnen Objektkennung muss die Datenbankabfrage zusätzlich die Firma enthalten. Dafür verwendet die Demo etwa `UPDATE tasks SET done = ? WHERE company = ? AND id = ?`. Eine neue Firma sieht automatisch eine leere Liste. Der Firmenadmin regelt die persönliche Freigabe in der Toolbox.
+Ordnen Sie jedes Fachobjekt der verifizierten `kunde_id` zu. Auch bei einer einzelnen Objektkennung muss die Datenbankabfrage zusätzlich die Firma enthalten. Eine neue Firma sieht automatisch eine leere Liste. Der Firmenadmin regelt die persönliche Freigabe in der Toolbox.
 
 ## 3. Abhängigkeiten vor der Bestellung angeben
 
@@ -38,7 +38,7 @@ Eine Bestellung erfasst das ausgewählte Tool. Zusätzliche Tools werden separat
 
 ## 4. Eine vorhandene Schnittstelle nutzen
 
-Im [öffentlichen Verzeichnis der Dienste und Schnittstellen](https://github.com/S3-Medien-GmbH/toolbox-dienste-oeffentlich/blob/main/dienste-und-schnittstellen.md) stehen verfügbare Verträge, zulässige Aufrufer und Einschränkungen. Wählen Sie daraus das Ziel und vereinbaren Sie mit dessen Betreiber die Freigabe für Ihren Toolschlüssel. Ein funktionierender Endpunkt der Benutzeroberfläche allein ist keine Zusage für andere Dienste.
+Im [öffentlichen Verzeichnis der Dienste und Schnittstellen](dienste-und-schnittstellen.md) stehen verfügbare Verträge, zulässige Aufrufer und Einschränkungen. Wählen Sie daraus das Ziel und vereinbaren Sie mit dessen Betreiber die Freigabe für Ihren Toolschlüssel. Ein funktionierender Endpunkt der Benutzeroberfläche allein ist keine Zusage für andere Dienste.
 
 **Beispiel für das Lesen aus dem Firmenpostfach.** Der Betreiber des Nachrichtendienstes registriert das aufrufende Tool, hinterlegt dessen eigenes Geheimnis und erlaubt den Postfachzugriff. Der Firmenadmin schaltet das Postfach für diesen Aufrufer frei. Der Nutzer braucht die Freigaben für Quelltool und Nachrichtendienst. Anschließend erfolgt der Aufruf ausschließlich serverseitig:
 
@@ -75,6 +75,6 @@ Dokumentieren Sie Anfrage, Antwort, Beispiel, Fehlerfälle, Berechtigungen und A
 ## 6. Veröffentlichen und abnehmen
 
 1. Im Repository des Dienstes Vertrag, Tests und Implementierung zusammenführen. Mit zwei Firmen, mehreren Rollen, entzogenem Zugriff, falscher Objektkennung und ausgefallenem Zieldienst testen.
-2. Im zentralen Portalrepository den Eintrag in `docs/dienste-und-schnittstellen.md` im selben Release pflegen. Das gilt für Schnittstellen eigener Tools, die weitere Anbieter nutzen oder für die sie sich registrieren lassen können. Dokumentieren Sie eine exklusive Verbindung zwischen zwei bestimmten Tools in den beteiligten Dienstrepositories. Sobald weitere Anbieter zugelassen werden können, nehmen Sie den Vertrag mit seinen Zugangsvoraussetzungen ins öffentliche Verzeichnis auf. Methode, Zweck, Zugriff und Reifegrad aufnehmen. Interne Adressen, Secrets und Kundendaten gehören nicht ins öffentliche Verzeichnis.
+2. Im zentralen Portalrepository den Eintrag in `docs/dienste-und-schnittstellen.md` im selben Release pflegen. Das gilt für Schnittstellen eigener Tools, die weitere Anbieter nutzen oder für die sie sich registrieren lassen können. Dokumentieren Sie eine exklusive Verbindung zwischen zwei bestimmten Tools in den beteiligten Dienstrepositories. Sobald weitere Anbieter zugelassen werden können, nehmen Sie den Vertrag mit seinen Zugangsvoraussetzungen ins öffentliche Verzeichnis auf. Für jedes anbietende Tool eine eigene öffentliche Dokumentationsseite pflegen und aus der Übersicht verlinken. Methode, Zweck, Zugriff, Beispiele und Fehlerfälle aufnehmen. Quellcode, Quellarchive und Verweise auf Implementierungen bleiben privat. Interne Adressen, Secrets und Kundendaten gehören nicht ins öffentliche Verzeichnis.
 3. Der vorhandene GitHub Workflow veröffentlicht Änderungen am zentralen Verzeichnis aus `main` im öffentlichen Repository. Der Anbieter prüft dort nach dem Release den Eintrag ohne Anmeldung. Ein neuer interner HTTP Handler allein löst keine Veröffentlichung aus.
 4. Eine zweite Firma über die echte Kachel anmelden. Eine Testaufgabe in Firma A anlegen und in Firma B nachsehen. Die Freigabe für A entziehen und mit bestehender Sitzung erneut lesen und schreiben. Für Pflichtabhängigkeiten den gesperrten Betriebszustand testen. Bei einer optionalen Erweiterung muss der Kernablauf weiter funktionieren.
