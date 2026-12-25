@@ -1,6 +1,6 @@
 # Toolbox: Dienste und Schnittstellen für Demonstratoren
 
-Stand: 29.11.2026. Diese Übersicht richtet sich an Frank und alle, die einen
+Stand: 25.12.2026. Diese Übersicht richtet sich an Frank und alle, die einen
 Demonstrator für die Toolbox entwickeln. Sie zeigt, was man verwenden oder
 fachlich einplanen kann und wo die verbindlichen technischen Verträge stehen.
 Der Stand beschreibt die gesichteten Repositories und Dokumente, keine Prüfung
@@ -17,15 +17,26 @@ andere Tools freigegeben oder in der jeweiligen Umgebung verfügbar ist.
 
 | Baustein | Wofür? | Zugang und Stand |
 |---|---|---|
-| Toolbox-Portal | Einstieg über eine Kachel, Tool-Katalog und Freischaltung für Firmen und Nutzer. | Portal: [toolbox.apps.s3-medien.de](https://toolbox.apps.s3-medien.de). Ein Eintrag oder eine Kachel allein gewährt noch keinen Datenzugriff. |
+| Toolbox-Portal | Einstieg über eine Kachel, Tool-Katalog und Freischaltung für Firmen und Nutzer. | Portal: [toolbox.s3-medien.de](https://toolbox.s3-medien.de). Ein Eintrag oder eine Kachel allein gewährt noch keinen Datenzugriff. |
 | Zentrale Anmeldung (Keycloak/SSO) | Benutzer melden sich mit ihrem Toolbox-Konto an; ein angemeldeter Nutzer kann ohne erneute Passworteingabe in einen entsprechend eingerichteten Dienst wechseln. | Jeder Dienst benötigt einen eigenen OIDC-Client und eine passende Konfiguration. Nutzeridentität, Rolle und Firmenbindung werden serverseitig geprüft. [Integrationsvertrag](https://github.com/S3-Medien-GmbH/toolbox-service-template/blob/main/docs/INTEGRATION.md#anmeldung-und-autorisierung). |
 | Tool-Freigabe / Entitlements | Vor einer geschützten Aktion prüfen, ob Firma und Nutzer für das Tool freigeschaltet sind. | `GET /api/entitlements?tool=<tool-key>` am Portal mit dem Benutzer-Access-Token; nur eine gültige positive Antwort erlaubt den Zugriff. [Vertrag](https://github.com/S3-Medien-GmbH/toolbox-service-template/blob/main/docs/INTEGRATION.md#anmeldung-und-autorisierung). |
 | Firmen-Benutzerverzeichnis | Ein Kunden-Admin kann bei Bedarf Personen seiner eigenen Firma auswählen, z. B. für dienstinterne Rollen. | `GET /api/customer-users` am Portal, ausschließlich serverseitig mit dem Token des angemeldeten Kunden-Admins. [Vertrag](https://github.com/S3-Medien-GmbH/toolbox-service-template/blob/main/docs/INTEGRATION.md#benutzer-und-service-spezifische-berechtigungen). |
 | Firmenkontext | Anzeige der zum angemeldeten Nutzer gehörenden Firma und eigener Nutzerangaben. | `GET /api/customer-context` am Portal mit gültigem Benutzer-Access-Token; nur der eigene Kontext. [Implementierung](https://github.com/S3-Medien-GmbH/toolbox/blob/main/app/api/customer-context/route.ts). |
 | Nachrichtendienst (`nachrichten`) | Ein Tool kann E-Mail-Aufträge einreichen, terminieren, Status abfragen und ausstehende Aufträge verschieben oder stornieren. | Eigener Dienst; Registrierung und eigenes Tool-Secret sowie das Access-Token des Nutzers sind nötig. SMTP ist der erste unterstützte Versandweg. [Nachrichtenvertrag](https://github.com/S3-Medien-GmbH/toolbox-service-template/blob/main/docs/INTEGRATION.md#nachrichten-api-konkreter-dienstvertrag). Andere Provider/Kanäle sind nicht automatisch verfügbar. |
-| KI-Chat (`ki`) | Chat über eine Firmenverbindung zu OpenAI, Claude, Gemini oder Mistral. | [Dienst](https://ki.toolbox.s3-medien.de/). Die Browser-API umfasst `POST /api/chat`, `POST /api/connection/models`, `PUT /api/connection`, `DELETE /api/connection` und `GET /api/health`. Der Dienst prüft Sitzung und Toolfreigabe. Verbindungsverwaltung erfordert die Firmenadminrolle. Tool-zu-Tool-Aufrufe sind noch nicht freigegeben. |
+| KI-Chat (`ki`) | Chat über eine Firmenverbindung zu OpenAI, Claude, Gemini oder Mistral. | [Dienst](https://ki.toolbox.s3-medien.de/). Die Browser-API umfasst `POST /api/chat`, `POST /api/connection/models`, `PUT /api/connection`, `DELETE /api/connection` und `GET /api/health`. Der Dienst prüft Sitzung und Toolfreigabe. Verbindungsverwaltung erfordert die Firmenadminrolle. Diese Browserendpunkte sind für die eigene Oberfläche bestimmt. Zwei gesonderte Integrationen für das Projektmanagement stehen unten. |
 | Test-Service (`test-service`) | Anmeldung, Firmenbindung und Freischaltung anhand eines einfachen Dienstes nachvollziehen. | [Test-Service-Repository](https://github.com/S3-Medien-GmbH/test-service); tatsächliche Verfügbarkeit und Freischaltung für den Test vorher klären. |
-| Partnerdemo Checkliste (`partner-demo-checkliste`) | Lauffähige Vorlage für externe Anbieter. Neue Firmen erhalten getrennte Aufgabenlisten. | [Vorlage mit Quellcode und Startanleitung herunterladen](downloads/toolbox-partner-demo-checkliste.zip). Für die interaktive Nutzung sind ein eigener Testclient und eine Freigabe je Firma erforderlich. |
+| Partnerdemo Checkliste (`partner-demo-checkliste`) | Lauffähige Vorlage für externe Anbieter. Neue Firmen erhalten getrennte Aufgabenlisten. | [Beispielprojekt mit Quellcode und Startanleitung](https://github.com/S3-Medien-GmbH/toolbox-partner-demo-checkliste) (Zugriff über das Toolbox Team). Für die interaktive Nutzung sind ein eigener Testclient und eine Freigabe je Firma erforderlich. |
+
+### Verträge zwischen Diensten
+
+| Anbieter | Methode und Pfad | Zulässige Nutzung |
+|---|---|---|
+| Nachrichten | `POST /api/v1/messages`, `GET /api/v1/messages/:id`, `PATCH /api/v1/messages/:id`, `DELETE /api/v1/messages/:id` | Registrierte Dienste können im Benutzerkontext Aufträge anlegen, Status lesen und ausstehende Aufträge verschieben oder stornieren. Eindeutige Quellreferenz für Wiederholungen verwenden. Web Push setzt zusätzliche Firmenfreigabe und Empfängerzuordnung voraus. |
+| Nachrichten | `GET /api/v1/inbox`, optional mit `id` oder Cursor | Postfachliste oder Einzelmail. Eigene Dienstregistrierung, Zulassung als Leser, persönliche Freigabe beider Tools und Postfachfreigabe durch den Firmenadmin erforderlich. |
+| KI | `POST /api/v1/project-mail-triage`, `POST /api/v1/project-mail-draft` | Spezifisch für das registrierte Projektmanagement. Vorsortierung von Nachrichten und Vorschlag für eine Aufgabe. Erfordert Firmenverbindung und die Freigaben für Projektmanagement, Nachrichten und KI. |
+| Portal | `GET /api/project-management-scope` | Spezifisch für das Projektmanagement zur Bestätigung des Firmenkontexts einer berechtigten Plattformverwaltung. |
+
+Die [Anbieteranleitung](https://github.com/S3-Medien-GmbH/toolbox-dienste-oeffentlich/blob/main/anbieteranleitung.md) erklärt Anmeldung, Pflichtabhängigkeiten, optionale Erweiterungen und die Schritte für eigene Schnittstellen.
 
 Der Nachrichtendienst ist **kein allgemeiner Datenaustausch** für Kunden,
 Dateien oder beliebige Fachobjekte. Aufträge laufen über `POST /api/v1/messages`;
